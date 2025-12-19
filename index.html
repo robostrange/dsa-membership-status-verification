@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAV DSA Membership Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dsa-red: #f04c53;
+      --dsa-dark: #231f20;
+      --dsa-forest: #1f6f5e;
+      --neutral-50: #f9fafb;
+      --neutral-100: #f3f4f6;
+      --neutral-200: #e5e7eb;
+      --neutral-600: #4b5563;
+      --neutral-800: #1f2937;
+      --success-50: #ecfdf3;
+      --success-500: #15803d;
+      --danger-50: #fef2f2;
+      --danger-500: #b91c1c;
+      --warning-50: #fffbeb;
+      --warning-500: #b45309;
+      --shadow-soft: 0 20px 45px rgba(0,0,0,0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f15a4b 0%, #f7a7a1 100%);
+      color: var(--neutral-800);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 24px;
+    }
+
+    .shell {
+      width: min(1050px, 100%);
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .hero {
+      grid-column: 1 / -1;
+      background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.32), rgba(255,255,255,0)),
+                  radial-gradient(circle at 80% 0%, rgba(255,255,255,0.24), rgba(255,255,255,0));
+      color: var(--neutral-800);
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 3vw, 32px);
+      letter-spacing: -0.5px;
+    }
+
+    p.subhead {
+      margin: 0;
+      color: var(--neutral-600);
+      max-width: 680px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(35, 31, 32, 0.08);
+      color: var(--dsa-dark);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .section-title {
+      margin: 0 0 16px;
+      font-size: 18px;
+      letter-spacing: -0.2px;
+      color: var(--dsa-dark);
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      font-weight: 600;
+      color: var(--neutral-800);
+    }
+
+    input[type="file"],
+    input[type="email"] {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid var(--neutral-200);
+      border-radius: 12px;
+      font-size: 15px;
+      background: var(--neutral-50);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    input[type="email"]:focus,
+    input[type="file"]:focus {
+      outline: none;
+      border-color: var(--dsa-dark);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(35, 31, 32, 0.08);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--dsa-dark);
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(35, 31, 32, 0.18);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--dsa-dark);
+      border: 1px solid var(--neutral-200);
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); box-shadow: none; }
+
+    .result {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid transparent;
+    }
+
+    .result.success { background: var(--success-50); color: var(--success-500); border-color: rgba(34,197,94,0.18); }
+    .result.error { background: var(--danger-50); color: var(--danger-500); border-color: rgba(239,68,68,0.18); }
+    .result.warn { background: var(--warning-50); color: var(--warning-500); border-color: rgba(217,119,6,0.2); }
+
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 10px 0 4px;
+    }
+
+    .status-chip {
+      background: var(--neutral-100);
+      border: 1px solid var(--neutral-200);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .status-label { font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--neutral-600); }
+    .status-value { font-weight: 700; font-size: 16px; color: var(--dsa-dark); }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .list li {
+      background: var(--neutral-50);
+      border: 1px solid var(--neutral-200);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: center;
+      color: var(--neutral-800);
+    }
+
+    .list li strong { color: var(--dsa-dark); }
+
+    .footnote {
+      margin: 10px 0 0;
+      color: var(--neutral-600);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .hero { grid-template-columns: 1fr; }
+      body { padding: 24px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero card">
+      <div>
+        <div class="badge" aria-label="Secure, local only">🔒 Local-only verification</div>
+        <h1>Savannah DSA Membership Checker</h1>
+        <p class="subhead">Upload the latest membership spreadsheet and confirm whether a submitted email belongs to a member in good standing. The file stays in the browser—no data ever leaves your device.</p>
+      </div>
+      <div class="status-chip" aria-live="polite">
+        <span class="status-label">Loaded emails</span>
+        <span class="status-value" id="loadedCount">0</span>
+        <span class="status-label" style="margin-top: 4px;">Source file</span>
+        <span class="status-value" id="loadedFile">None</span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="uploadTitle">
+      <h2 class="section-title" id="uploadTitle">1) Load the roster</h2>
+      <div class="field">
+        <label for="csvFileInput">Upload CSV with an <em>email</em> column</label>
+        <input type="file" id="csvFileInput" accept=".csv" />
+        <p class="footnote">Tip: keep only the headers you need. We only read the <strong>email</strong> column and hash each address locally.</p>
+      </div>
+      <div class="button-row" style="margin-top: 6px;">
+        <button class="btn-secondary" id="loadSampleButton">Load sample roster</button>
+        <span class="footnote" aria-live="polite">Instantly load a few dummy addresses to verify the flow.</span>
+      </div>
+      <div class="status-bar">
+        <div class="status-chip">
+          <span class="status-label">Privacy</span>
+          <span class="status-value">Hashes only</span>
+        </div>
+        <div class="status-chip">
+          <span class="status-label">Columns accepted</span>
+          <span class="status-value">email, e-mail, email address</span>
+        </div>
+        <div class="status-chip">
+          <span class="status-label">Duplicates</span>
+          <span class="status-value">Automatically removed</span>
+        </div>
+      </div>
+      <div id="uploadMessage" class="result warn" role="status" aria-live="polite" hidden>
+        <span>Waiting for a CSV upload.</span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="checkTitle">
+      <h2 class="section-title" id="checkTitle">2) Check a member</h2>
+      <div class="field">
+        <label for="emailInput">Email address</label>
+        <input type="email" id="emailInput" placeholder="member@example.com" autocomplete="email" />
+      </div>
+      <div class="button-row">
+        <button class="btn-primary" id="checkButton">🔍 Check email</button>
+        <button class="btn-secondary" id="resetButton">Reset</button>
+      </div>
+      <div id="result" class="result warn" role="status" aria-live="polite" hidden>
+        <span>Upload a list to begin.</span>
+      </div>
+      <p class="footnote">All lookups compare the SHA-256 hash of the email to hashed entries from the uploaded list. Spacing and capitalization are ignored.</p>
+    </section>
+
+    <section class="card" aria-labelledby="stepsTitle">
+      <h2 class="section-title" id="stepsTitle">How to use</h2>
+      <ul class="list">
+        <li><strong>Upload a CSV</strong><span>Headers are read from the first row. Make sure an <code>email</code> column is present.</span></li>
+        <li><strong>Verify locally</strong><span>Emails are normalized (trimmed and lowercased) before hashing. Nothing is sent to a server.</span></li>
+        <li><strong>Share results</strong><span>Green means a member in good standing; red indicates the address is not on the list.</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      emailHashes: new Set(),
+      loadedFileName: 'None',
+      loadedCount: 0,
+    };
+
+    const uploadMessage = document.getElementById('uploadMessage');
+    const loadedCount = document.getElementById('loadedCount');
+    const loadedFile = document.getElementById('loadedFile');
+    const resultDiv = document.getElementById('result');
+    const loadSampleButton = document.getElementById('loadSampleButton');
+
+    const EMAIL_HEADERS = ['email', 'e-mail', 'email address'];
+    const SAMPLE_EMAILS = [
+      'jane.member@example.com',
+      'alex.organizer@example.org',
+      'pat.treasurer@example.net',
+      'sam.solidarity@example.com'
+    ];
+
+    function normalizeEmail(email) {
+      return email.trim().toLowerCase();
+    }
+
+    function setBanner(element, message, tone = 'warn') {
+      element.textContent = message;
+      element.classList.remove('success', 'error', 'warn');
+      element.classList.add(tone);
+      element.hidden = false;
+    }
+
+    function parseCsv(text) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      return lines.map(line => {
+        const cleaned = line.replace(/^\uFEFF/, '');
+        return cleaned.split(',').map(cell => cell.replace(/^"|"$/g, '').trim());
+      });
+    }
+
+    async function hashEmail(email) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(normalizeEmail(email));
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function handleFileUpload(file) {
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        try {
+          const text = event.target.result;
+          const rows = parseCsv(text);
+
+          if (!rows.length) {
+            setBanner(uploadMessage, 'The CSV appears to be empty.', 'error');
+            return;
+          }
+
+          const header = rows[0].map(h => normalizeEmail(h));
+          const emailIndex = header.findIndex(h => EMAIL_HEADERS.includes(h));
+
+          if (emailIndex === -1) {
+            setBanner(uploadMessage, 'No email column found. Expected one of: email, e-mail, email address.', 'error');
+            return;
+          }
+
+          state.emailHashes.clear();
+
+          for (let i = 1; i < rows.length; i++) {
+            const row = rows[i];
+            const email = row[emailIndex];
+            if (email) {
+              const hash = await hashEmail(email);
+              state.emailHashes.add(hash);
+            }
+          }
+
+          state.loadedCount = state.emailHashes.size;
+          state.loadedFileName = file.name;
+          loadedCount.textContent = state.loadedCount.toLocaleString();
+          loadedFile.textContent = state.loadedFileName;
+
+          setBanner(uploadMessage, `Loaded ${state.loadedCount} unique email${state.loadedCount === 1 ? '' : 's'} from ${file.name}.`, 'success');
+          setBanner(resultDiv, 'Enter an email to check membership.', 'warn');
+        } catch (error) {
+          console.error(error);
+          setBanner(uploadMessage, 'Something went wrong while reading the file.', 'error');
+        }
+      };
+
+      reader.readAsText(file);
+    }
+
+    async function checkEmail() {
+      const emailInput = document.getElementById('emailInput');
+      const email = emailInput.value;
+
+      if (!email) {
+        setBanner(resultDiv, 'Please enter an email address to check.', 'warn');
+        return;
+      }
+
+      if (!state.emailHashes.size) {
+        setBanner(resultDiv, 'Upload a membership list before running a check.', 'warn');
+        return;
+      }
+
+      const hash = await hashEmail(email);
+
+      if (state.emailHashes.has(hash)) {
+        setBanner(resultDiv, '✅ Member in good standing — email found.', 'success');
+      } else {
+        setBanner(resultDiv, '❌ Not found in the uploaded list.', 'error');
+      }
+    }
+
+    async function loadSample() {
+      // Creates the same flow as uploading a CSV but uses inline demo data.
+      state.emailHashes.clear();
+
+      for (const email of SAMPLE_EMAILS) {
+        const hash = await hashEmail(email);
+        state.emailHashes.add(hash);
+      }
+
+      state.loadedCount = state.emailHashes.size;
+      state.loadedFileName = 'Sample roster';
+      loadedCount.textContent = state.loadedCount.toLocaleString();
+      loadedFile.textContent = state.loadedFileName;
+
+      setBanner(uploadMessage, `Loaded ${state.loadedCount} demo emails from the built-in sample.`, 'success');
+      setBanner(resultDiv, 'Enter an email to check membership.', 'warn');
+    }
+
+    function resetForm() {
+      document.getElementById('csvFileInput').value = '';
+      document.getElementById('emailInput').value = '';
+      state.emailHashes.clear();
+      state.loadedCount = 0;
+      state.loadedFileName = 'None';
+      loadedCount.textContent = '0';
+      loadedFile.textContent = 'None';
+      setBanner(uploadMessage, 'Waiting for a CSV upload.', 'warn');
+      setBanner(resultDiv, 'Upload a list to begin.', 'warn');
+    }
+
+    document.getElementById('csvFileInput').addEventListener('change', (event) => {
+      const [file] = event.target.files;
+      if (file) {
+        handleFileUpload(file);
+      }
+    });
+
+    document.getElementById('checkButton').addEventListener('click', checkEmail);
+    document.getElementById('resetButton').addEventListener('click', resetForm);
+    loadSampleButton.addEventListener('click', loadSample);
+    document.getElementById('emailInput').addEventListener('keyup', (event) => {
+      if (event.key === 'Enter') {
+        checkEmail();
+      }
+    });
+
+    // Initialize banners
+    setBanner(uploadMessage, 'Waiting for a CSV upload.', 'warn');
+    setBanner(resultDiv, 'Upload a list to begin.', 'warn');
+  </script>
+</body>
+</html>
